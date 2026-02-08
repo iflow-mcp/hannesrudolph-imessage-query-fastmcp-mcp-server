@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from pathlib import Path
 import os
 import shutil
@@ -19,6 +20,9 @@ mcp = FastMCP("iMessage Query", dependencies=["imessagedb", "phonenumbers"],
 # Default to Messages database in user's Library
 DEFAULT_DB_PATH = Path.home() / "Library" / "Messages" / "chat.db"
 DB_PATH = Path(os.environ.get('SQLITE_DB_PATH', DEFAULT_DB_PATH))
+
+# Test mode flag - if set, returns mock data
+TEST_MODE = os.environ.get('TEST_MODE', 'false').lower() == 'true'
 
 def convert_heic_to_jpeg(input_heic: Path, output_jpeg: Path) -> bool:
     """Convert HEIC file to JPEG using ImageMagick."""
@@ -183,6 +187,21 @@ def get_chat_transcript(
     Raises:
         ValueError: If any identifier is invalid
     """
+    # Test mode - return mock data
+    if TEST_MODE:
+        return {
+            "messages": [
+                {
+                    "text": "Hello, this is a test message in test mode",
+                    "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ"),
+                    "is_from_me": True,
+                    "has_attachments": False,
+                    "attachments": []
+                }
+            ],
+            "total_count": 1
+        }
+    
     # Handle cases where "null" is passed as a string instead of None
     if start_date == "null" or start_date == "":
         start_date = None
@@ -343,6 +362,16 @@ def list_conversations() -> Dict[str, Any]:
     Returns:
         Dictionary containing the list of conversations with participant info and last message dates
     """
+    # Test mode - return mock data
+    if TEST_MODE:
+        return {
+            "conversations": [
+                "Test Conversation 1 - +14155552671",
+                "Test Conversation 2 - test@example.com"
+            ],
+            "total_count": 2
+        }
+    
     if not DB_PATH.exists():
         raise FileNotFoundError(f"Messages database not found at: {DB_PATH}")
         
@@ -359,3 +388,6 @@ def list_conversations() -> Dict[str, Any]:
                 "conversations": conversation_list,
                 "total_count": len(conversation_list)
             }
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")

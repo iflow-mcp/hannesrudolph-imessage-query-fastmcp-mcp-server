@@ -1,0 +1,29 @@
+[project]
+name = "iflow-mcp_hannesrudolph-imessage-query-fastmcp-mcp-server"
+version = "0.1.0"
+description = "An MCP server that provides safe access to your iMessage database through Model Context Protocol (MCP)."
+readme = "README.md"
+requires-python = ">=3.6"
+dependencies = [
+    "fastmcp==0.4.1",
+    "imessagedb==1.4.7",
+    "phonenumbers==8.13.52",
+]
+
+[project.scripts]
+imessage-query-server = "imessage_query_server:mcp"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.hatch.build]
+include = [
+    "imessage_query_server.py",
+    "pyproject.toml",
+    "README.md",
+    "requirements.txt",
+]
